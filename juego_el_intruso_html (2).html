@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Intruso - Juego Cognitivo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #eef7ff, #dff3e3 55%, #f8fff9);
+      color: #1f3329;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14);
+      padding: 28px;
+      overflow: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      color: #245c43;
+      margin: 0 0 8px;
+      font-size: 2.2rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #5c7568;
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+
+    .panel {
+      background: #f5fff7;
+      border: 2px solid #cfe8d5;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: #eef8f0;
+      border: 1px solid #cde7d4;
+      padding: 13px;
+      border-radius: 14px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .timer {
+      color: #256347;
+      font-size: 1.3rem;
+    }
+
+    .danger {
+      color: #b91c1c;
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .hearts {
+      font-size: 1.4rem;
+      letter-spacing: 4px;
+    }
+
+    .challenge-title {
+      color: #245c43;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .instruction {
+      background: #fff7d6;
+      border-left: 6px solid #eab308;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin: 14px 0;
+      color: #4a3b00;
+    }
+
+    .obstacle {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #075985;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      border: 1px solid #7dd3fc;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 2px solid #b9d9c3;
+      color: #23392d;
+      border-radius: 16px;
+      padding: 18px 14px;
+      min-height: 76px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.18s ease;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.06);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: #2f855a;
+      background: #f0fff4;
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .correct {
+      background: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #166534 !important;
+    }
+
+    .incorrect {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #991b1b !important;
+    }
+
+    .faded {
+      opacity: 0.28;
+      filter: blur(1px);
+    }
+
+    .shake {
+      animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+      100% { transform: translateX(0); }
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      border-radius: 14px;
+      padding: 14px;
+      line-height: 1.45;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.success {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+    }
+
+    .feedback.error {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .feedback.info {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #075985;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button.action {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button.action:hover {
+      transform: scale(1.04);
+    }
+
+    .primary {
+      background: #2f855a;
+      color: white;
+    }
+
+    .secondary {
+      background: #d9f2df;
+      color: #22543d;
+    }
+
+    .danger-btn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .rule-card {
+      background: #ffffff;
+      border: 1px solid #d8ebdd;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .result-screen {
+      text-align: center;
+    }
+
+    .score-big {
+      font-size: 2.5rem;
+      color: #2f855a;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .mini-note {
+      color: #5c7568;
+      font-size: 0.95rem;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>👀 El Intruso</h1>
+    <p class="subtitle">Juego avanzado para estimular pensamiento lógico, razonamiento inductivo, atención selectiva y flexibilidad cognitiva.</p>
+
+    <section id="startScreen" class="panel">
+      <h2 class="challenge-title">¿Cuál es el reto?</h2>
+      <p>En cada ronda aparecerá un grupo de conceptos. Debes descubrir cuál elemento <strong>no sigue la misma lógica</strong>.</p>
+      <div class="rules-grid">
+        <div class="rule-card">⏱️ Tienes <strong>2 minutos</strong> en total.</div>
+        <div class="rule-card">❤️ Solo tienes <strong>3 corazones</strong>.</div>
+        
+        <div class="rule-card">⚡ Habrá obstáculos: opciones borrosas, distracciones y rondas inversas.</div>
+      </div>
+      <div class="buttons">
+        <button class="action primary" onclick="startGame()">Comenzar</button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="hidden">
+      <div class="top-bar">
+        <div class="stat">Ronda: <span id="roundNumber">1</span> / <span id="totalRounds">8</span></div>
+        <div class="stat timer" id="timer">02:00</div>
+        <div class="stat hearts" id="hearts">❤️❤️❤️</div>
+        <div class="stat">Puntos: <span id="score">0</span></div>
+      </div>
+
+      <div class="panel" id="challengePanel">
+        <span class="obstacle" id="obstacleLabel">Obstáculo</span>
+        <h2 class="challenge-title" id="challengeTitle"></h2>
+        <p class="instruction" id="instruction"></p>
+        <div class="options" id="options"></div>
+        <div id="feedback" class="feedback"></div>
+      </div>
+
+      <div class="buttons">
+        <button class="action secondary" onclick="nextChallenge()" id="nextButton">Siguiente</button>
+        <button class="action danger-btn" onclick="restartGame()">Reiniciar</button>
+      </div>
+      <p class="mini-note">Tip: no te quedes solo con la categoría superficial. Busca la relación más precisa entre los elementos.</p>
+    </section>
+
+    <section id="resultScreen" class="hidden panel result-screen">
+      <h2 id="resultTitle">Juego terminado</h2>
+      <p>Tu resultado final fue:</p>
+      <div class="score-big"><span id="finalScore">0</span> puntos</div>
+      <p id="finalMessage"></p>
+      <p class="mini-note">Este juego fortalece la identificación de patrones, la comparación de conceptos, la toma de decisiones rápida y el control de impulsos.</p>
+      <div class="buttons">
+        <button class="action primary" onclick="restartGame()">Volver a jugar</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const challenges = [
+      {
+        title: "Sistema endocrino",
+        instruction: "Encuentra el elemento que NO pertenece al grupo.",
+        options: ["Hipófisis", "Tiroides", "Páncreas", "Cromosoma"],
+        answer: "Cromosoma",
+        explanation: "Cromosoma pertenece a genética celular. Los demás son órganos o glándulas endocrinas.",
+        obstacle: "Distractor biológico"
+      },
+      {
+        title: "Memoria visual",
+        instruction: "Observa rápido. Algunas opciones desaparecerán durante 3 segundos.",
+        options: ["Pixel", "Resolución", "Contraste", "Hemisferio"],
+        answer: "Hemisferio",
+        explanation: "Hemisferio pertenece al cerebro. Los demás se relacionan con imagen y visualización.",
+        obstacle: "Desaparición temporal",
+        vanish: true
+      },
+      {
+        title: "Sistema nervioso",
+        instruction: "Selecciona el elemento que NO pertenece al grupo.",
+        options: ["Axón", "Dendrita", "Sinapsis", "Hemoglobina"],
+        answer: "Hemoglobina",
+        explanation: "Hemoglobina es una proteína de la sangre. Los demás conceptos pertenecen directamente al sistema nervioso.",
+        obstacle: "Distractor científico"
+      },
+      {
+        title: "Método científico",
+        instruction: "Selecciona el intruso lógico.",
+        options: ["Hipótesis", "Variable", "Experimentación", "Metáfora"],
+        answer: "Metáfora",
+        explanation: "Metáfora pertenece más al lenguaje literario. Los demás se relacionan con investigación científica.",
+        obstacle: "Categoría académica"
+      },
+      {
+        title: "Ronda inversa",
+        instruction: "Obstáculo: ahora selecciona el ÚNICO elemento que SÍ pertenece al sistema respiratorio.",
+        options: ["Riñón", "Bronquio", "Fémur", "Neurona"],
+        answer: "Bronquio",
+        explanation: "Bronquio pertenece al sistema respiratorio. Esta ronda invierte la instrucción para trabajar flexibilidad cognitiva.",
+        obstacle: "Ronda inversa"
+      },
+      {
+        title: "Procesos cognitivos",
+        instruction: "Encuentra el concepto que rompe la relación.",
+        options: ["Atención", "Memoria", "Percepción", "Fotosíntesis"],
+        answer: "Fotosíntesis",
+        explanation: "Fotosíntesis es un proceso biológico vegetal. Los demás son procesos cognitivos.",
+        obstacle: "Cambio de campo"
+      },
+      {
+        title: "Lógica y razonamiento",
+        instruction: "Selecciona el intruso. Cuidado: todos suenan académicos.",
+        options: ["Deducción", "Inducción", "Inferencia", "Mitocondria"],
+        answer: "Mitocondria",
+        explanation: "Mitocondria pertenece a biología celular. Los demás son procesos del razonamiento.",
+        obstacle: "Distractor académico"
+      },
+      {
+        title: "Lenguaje formal",
+        instruction: "Selecciona el elemento que NO comparte la estructura del grupo.",
+        options: ["Coherencia", "Cohesión", "Adecuación", "Glucosa"],
+        answer: "Glucosa",
+        explanation: "Glucosa es una molécula. Los demás son propiedades relacionadas con textos y comunicación.",
+        obstacle: "Asociación abstracta"
+      },
+      {
+        title: "Memoria flash",
+        instruction: "Responde rápido. Algunas opciones se verán borrosas por unos segundos.",
+        options: ["Diagnóstico", "Tratamiento", "Pronóstico", "Triángulo"],
+        answer: "Triángulo",
+        explanation: "Triángulo es una figura geométrica. Los demás son términos usados en el área clínica.",
+        obstacle: "Memoria flash",
+        flash: true
+      },
+      {
+        title: "Secuencia lógica",
+        instruction: "Selecciona el intruso en esta secuencia conceptual.",
+        options: ["Inicio", "Proceso", "Resultado", "Fotosíntesis"],
+        answer: "Fotosíntesis",
+        explanation: "Fotosíntesis no pertenece a la secuencia lógica de acciones. Los demás representan etapas de un proceso.",
+        obstacle: "Confusión conceptual"
+      },
+      {
+        title: "Análisis verbal",
+        instruction: "Encuentra el elemento que rompe la estructura semántica.",
+        options: ["Sinonimia", "Antónimos", "Semántica", "Plaqueta"],
+        answer: "Plaqueta",
+        explanation: "Plaqueta pertenece al área biológica. Los demás conceptos pertenecen al lenguaje y análisis verbal.",
+        obstacle: "Distractor semántico"
+      },
+      {
+        title: "Funciones ejecutivas",
+        instruction: "Selecciona el intruso final.",
+        options: ["Planificación", "Inhibición", "Flexibilidad", "Clorofila"],
+        answer: "Clorofila",
+        explanation: "Clorofila pertenece a biología vegetal. Los demás son funciones ejecutivas relacionadas con el pensamiento.",
+        obstacle: "Reto final"
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let lives = 3;
+    let timeLeft = 120;
+    let timerInterval;
+    let answered = false;
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const timerElement = document.getElementById("timer");
+    const heartsElement = document.getElementById("hearts");
+    const scoreElement = document.getElementById("score");
+    const roundNumber = document.getElementById("roundNumber");
+    const totalRounds = document.getElementById("totalRounds");
+    const challengeTitle = document.getElementById("challengeTitle");
+    const instruction = document.getElementById("instruction");
+    const obstacleLabel = document.getElementById("obstacleLabel");
+    const optionsContainer = document.getElementById("options");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("nextButton");
+
+    totalRounds.textContent = challenges.length;
+
+    function startGame() {
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      currentIndex = 0;
+      score = 0;
+      lives = 3;
+      timeLeft = 120;
+      updateStats();
+      loadChallenge();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(countdown, 1000);
+    }
+
+    function countdown() {
+      timeLeft--;
+      updateTimer();
+      if (timeLeft <= 0) {
+        endGame("⏱️ Se acabó el tiempo");
+      }
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      timerElement.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      timerElement.classList.toggle("danger", timeLeft <= 20);
+    }
+
+    function updateStats() {
+      scoreElement.textContent = score;
+      heartsElement.textContent = "❤️".repeat(lives) + "🤍".repeat(3 - lives);
+      roundNumber.textContent = currentIndex + 1;
+      updateTimer();
+    }
+
+    function loadChallenge() {
+      answered = false;
+      nextButton.disabled = true;
+      const challenge = challenges[currentIndex];
+      challengeTitle.textContent = challenge.title;
+      instruction.textContent = challenge.instruction;
+      obstacleLabel.textContent = "⚡ " + challenge.obstacle;
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      optionsContainer.innerHTML = "";
+
+      const shuffled = [...challenge.options].sort(() => Math.random() - 0.5);
+
+      shuffled.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "option-btn";
+        button.textContent = option;
+        button.onclick = () => chooseAnswer(option, button);
+        optionsContainer.appendChild(button);
+
+        if (challenge.flash && index % 2 === 0) {
+          setTimeout(() => button.classList.add("faded"), 2500);
+          setTimeout(() => button.classList.remove("faded"), 5500);
+        }
+
+        if (challenge.vanish && index % 2 === 1) {
+          setTimeout(() => {
+            button.style.visibility = "hidden";
+          }, 3000);
+
+          setTimeout(() => {
+            button.style.visibility = "visible";
+          }, 6000);
+        }
+      });
+
+      if (challenge.obstacle === "Reto final" || challenge.obstacle === "Ronda inversa") {
+        const buttons = document.querySelectorAll(".option-btn");
+        setTimeout(() => {
+          buttons.forEach(btn => btn.classList.add("shake"));
+        }, 300);
+        setTimeout(() => {
+          buttons.forEach(btn => btn.classList.remove("shake"));
+        }, 900);
+      }
+
+      updateStats();
+    }
+
+    function chooseAnswer(selected, clickedButton) {
+      const challenge = challenges[currentIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+
+      if (selected === challenge.answer) {
+        answered = true;
+        nextButton.disabled = false;
+
+        buttons.forEach(button => {
+          button.disabled = true;
+          if (button.textContent === challenge.answer) {
+            button.classList.add("correct");
+          }
+        });
+
+        score += 10;
+        showFeedback("✅ Correcto. " + challenge.explanation, "success");
+      } else {
+        if (clickedButton.classList.contains("incorrect")) return;
+
+        lives--;
+        clickedButton.classList.add("incorrect");
+        clickedButton.disabled = true;
+
+        showFeedback("❌ Incorrecto. Intenta nuevamente.", "error");
+        updateStats();
+
+        if (lives <= 0) {
+          buttons.forEach(button => {
+            button.disabled = true;
+            if (button.textContent === challenge.answer) {
+              button.classList.add("correct");
+            }
+          });
+
+          setTimeout(() => endGame("💔 Perdiste tus 3 corazones"), 1200);
+        }
+
+        return;
+      }
+
+      updateStats();
+    }
+
+    function showFeedback(message, type) {
+      feedback.textContent = message;
+      feedback.className = "feedback show " + type;
+    }
+
+    function nextChallenge() {
+      if (!answered) {
+        showFeedback("Primero selecciona una respuesta.", "info");
+        return;
+      }
+
+      currentIndex++;
+      if (currentIndex >= challenges.length) {
+        endGame("🎉 Completaste todas las rondas");
+      } else {
+        loadChallenge();
+      }
+    }
+
+    function endGame(title) {
+      clearInterval(timerInterval);
+      gameScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      document.getElementById("resultTitle").textContent = title;
+      document.getElementById("finalScore").textContent = score;
+
+      let message = "";
+      if (score >= 70) {
+        message = "Excelente. Detectaste patrones complejos con rapidez y precisión.";
+      } else if (score >= 40) {
+        message = "Buen desempeño. Tienes buena base, pero debes analizar con más calma los distractores.";
+      } else {
+        message = "Necesitas practicar más la comparación lógica y la atención selectiva. No respondas por impulso: identifica primero la regla del grupo.";
+      }
+
+      document.getElementById("finalMessage").textContent = message;
+    }
+
+    function restartGame() {
+      clearInterval(timerInterval);
+      startGame();
+    }
+  </script>
+</body>
+</html>
